@@ -872,3 +872,13 @@ test("an empty part does not hide a lone trailing backslash from the catch-all r
     }
   }
 });
+
+test("template literal parts preserve an escaped trailing dollar", () => {
+  const dollar = z.templateLiteral([z.string().regex(/^a\$/), z.string()]);
+  expect(dollar.parse("a$zz")).toBe("a$zz");
+  expect(dollar.safeParse("azz").success).toBe(false);
+  expect(z.toJSONSchema(dollar)).toMatchObject({ pattern: "^a\\$[\\s\\S]{0,}$" });
+
+  const backslash = z.templateLiteral([z.string().regex(/^a\\$/), z.string()]);
+  expect(backslash.parse("a\\zz")).toBe("a\\zz");
+});
